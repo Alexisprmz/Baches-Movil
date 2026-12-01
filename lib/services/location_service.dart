@@ -1,0 +1,43 @@
+import 'package:geolocator/geolocator.dart';
+
+/// Servicio de geolocalización del dispositivo.
+class LocationService {
+  Future<Position> getCurrentPosition() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      throw const LocationException(
+        'Activa el GPS o servicio de ubicación de tu dispositivo.',
+      );
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    if (permission == LocationPermission.denied) {
+      throw const LocationException(
+        'Se necesita permiso de ubicación para registrar el bache.',
+      );
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      throw const LocationException(
+        'El permiso de ubicación fue bloqueado. Habilítalo en los ajustes del dispositivo.',
+      );
+    }
+
+    return Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+    );
+  }
+}
+
+class LocationException implements Exception {
+  const LocationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}

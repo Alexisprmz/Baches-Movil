@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Reporte y seguimiento ciudadano de baches en San Miguel de Allende.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Baches SMA">
+  <link rel="apple-touch-icon" href="icons/logo.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="icons/logo.jpg"/>
+
+  <title>Baches SMA · Ciudadano</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #app-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #F8FAFC;
+      z-index: 9999;
+      transition: opacity 0.25s ease;
+    }
+    .loader-spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #DBEAFE;
+      border-top-color: #0D53FC;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .loader-title {
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .loader-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #64748B;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-title">Baches SMA · Ciudadano</div>
+    <div class="loader-sub">Cargando plataforma vial...</div>
+  </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        for (var i = 0; i < regs.length; i++) {
+          regs[i].unregister();
+        }
+      });
+    }
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('app-loader');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(function () { loader.remove(); }, 260);
+      }
+    });
+    window._compressReportImageBase64 = function (base64Input) {
+      return new Promise(function (resolve) {
+        try {
+          var binary = atob(base64Input);
+          var len = binary.length;
+          var bytes = new Uint8Array(len);
+          for (var i = 0; i < len; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          var blob = new Blob([bytes]);
+          var url = URL.createObjectURL(blob);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxDim = 1024;
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              URL.revokeObjectURL(url);
+              var commaIdx = dataUrl.indexOf(',');
+              resolve(commaIdx !== -1 ? dataUrl.substring(commaIdx + 1) : '');
+            } catch (e) {
+              URL.revokeObjectURL(url);
+              resolve('');
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            resolve('');
+          };
+          img.src = url;
+        } catch (e) {
+          resolve('');
+        }
+      });
+    };
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
