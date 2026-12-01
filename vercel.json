@@ -10,11 +10,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://1a1359e47c191b.app.lhr.life/api/:path*"
+      "destination": "https://jmgde-177-225-250-224.free.pinggy.net/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://1a1359e47c191b.app.lhr.life/uploads/:path*"
+      "destination": "https://jmgde-177-225-250-224.free.pinggy.net/uploads/:path*"
     },
     {
       "source": "/((?!api/|uploads/|assets/|icons/|.*\\..*).*)",

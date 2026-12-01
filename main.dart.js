@@ -46875,6 +46875,7 @@ gU5(){var s,r=t.N
 r=A.p(r,r)
 r.m(0,"Content-Type","application/json; charset=utf-8")
 r.m(0,"Accept","application/json")
+r.m(0,"X-Pinggy-No-Screen","true")
 s=this.c
 if(s!=null&&s.length!==0)r.m(0,"Authorization","Bearer "+s)
 return r},
@@ -46947,7 +46948,9 @@ aBu(a,b,a0,a1){var s=0,r=A.H(t.z),q,p=2,o=[],n=this,m,l,k,j,i,h,g,f,e,d,c
 var $async$xz=A.D(function(a2,a3){if(a2===1){o.push(a3)
 s=p}for(;;)switch(s){case 0:p=4
 i=A.aZH("POST",n.Yl(a))
-i.r.m(0,"Accept","application/json")
+h=i.r
+h.m(0,"Accept","application/json")
+h.m(0,"X-Pinggy-No-Screen","true")
 i.x.P(0,b)
 m=i
 h=n.c
