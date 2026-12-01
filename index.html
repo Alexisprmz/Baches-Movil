@@ -102,6 +102,11 @@
               var maxDim = 1024;
               var w = img.naturalWidth || img.width;
               var h = img.naturalHeight || img.height;
+              if (!w || !h) {
+                URL.revokeObjectURL(url);
+                resolve('');
+                return;
+              }
               if (w > maxDim || h > maxDim) {
                 if (w >= h) {
                   h = Math.round((h * maxDim) / w);
