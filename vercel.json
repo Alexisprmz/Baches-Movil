@@ -1,6 +1,12 @@
 {
   "headers": [
     {
+      "source": "/canvaskit/(.*)\\.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" }
+      ]
+    },
+    {
       "source": "/(index\\.html|flutter_bootstrap\\.js|version\\.json)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
@@ -10,14 +16,14 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://qhwwg-177-225-250-224.free.pinggy.net/api/:path*"
+      "destination": "https://9a8bdae986d72a.app.lhr.life/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://qhwwg-177-225-250-224.free.pinggy.net/uploads/:path*"
+      "destination": "https://9a8bdae986d72a.app.lhr.life/uploads/:path*"
     },
     {
-      "source": "/((?!api/|uploads/|assets/|icons/|.*\\..*).*)",
+      "source": "/((?!api/|uploads/|assets/|canvaskit/|icons/|.*\\..*).*)",
       "destination": "/index.html"
     }
   ]
