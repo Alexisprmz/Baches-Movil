@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -21,10 +22,12 @@ class ReportDetailScreen extends StatefulWidget {
     super.key,
     required this.reportId,
     this.initialDetail,
+    this.initialPhotoBytes,
   });
 
   final String reportId;
   final CitizenReportDetail? initialDetail;
+  final Uint8List? initialPhotoBytes;
 
   @override
   State<ReportDetailScreen> createState() => _ReportDetailScreenState();
@@ -97,12 +100,20 @@ class _ReportDetailScreenState extends State<ReportDetailScreen>
       });
 
       if (silent && previousStatus != null && previousStatus != detail.status) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
+        ScaffoldMessenger.maybeOf(context)
+          ?..clearSnackBars()
           ..showSnackBar(
             SnackBar(
-              content: Text('El estatus cambió a ${detail.status.label}.'),
+              content: Text(
+                'El estatus cambió a ${detail.status.label}.',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           );
       }
@@ -406,10 +417,38 @@ class _ReportDetailScreenState extends State<ReportDetailScreen>
   }
 
   Widget _buildSummaryCard(CitizenReportDetail detail) {
-    final imageUrl =
-        (detail.photoUrl != null && detail.photoUrl!.trim().isNotEmpty)
-        ? detail.photoUrl!
-        : _fallbackPotholeImage;
+    final hasPhotoUrl =
+        detail.photoUrl != null && detail.photoUrl!.trim().isNotEmpty;
+    final hasLocalBytes =
+        widget.initialPhotoBytes != null && widget.initialPhotoBytes!.isNotEmpty;
+    final imageUrl = hasPhotoUrl ? detail.photoUrl! : _fallbackPotholeImage;
+
+    Widget fallbackWidget() {
+      if (hasLocalBytes) {
+        return Image.memory(
+          widget.initialPhotoBytes!,
+          height: 215,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        );
+      }
+      return Image.network(
+        _fallbackPotholeImage,
+        height: 215,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Container(
+          height: 180,
+          alignment: Alignment.center,
+          color: const Color(0xFFF1F5F9),
+          child: const Icon(
+            Icons.broken_image_outlined,
+            color: AppTheme.slateMuted,
+            size: 36,
+          ),
+        ),
+      );
+    }
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -451,28 +490,21 @@ class _ReportDetailScreenState extends State<ReportDetailScreen>
           const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Image.network(
-              imageUrl,
-              height: 215,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Image.network(
-                _fallbackPotholeImage,
-                height: 215,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  height: 180,
-                  alignment: Alignment.center,
-                  color: const Color(0xFFF1F5F9),
-                  child: const Icon(
-                    Icons.broken_image_outlined,
-                    color: AppTheme.slateMuted,
-                    size: 36,
+            child: !hasPhotoUrl && hasLocalBytes
+                ? Image.memory(
+                    widget.initialPhotoBytes!,
+                    height: 215,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                : Image.network(
+                    imageUrl,
+                    headers: const {'X-Pinggy-No-Screen': 'true'},
+                    height: 215,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallbackWidget(),
                   ),
-                ),
-              ),
-            ),
           ),
         ],
       ),

@@ -70,15 +70,20 @@ class HomeTab extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'IMPACTO DEL PROGRAMA',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                  color: AppTheme.slateMuted,
+              const Expanded(
+                child: Text(
+                  'IMPACTO DEL PROGRAMA',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                    color: AppTheme.slateMuted,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Row(
                 children: const [
                   Icon(Icons.circle, size: 8, color: Color(0xFF10B981)),
@@ -236,15 +241,20 @@ class HomeTab extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Mis Reportes Recientes',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.slateDark,
-                  letterSpacing: -0.2,
+              const Expanded(
+                child: Text(
+                  'Mis Reportes Recientes',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.slateDark,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: onViewAll,
                 child: Row(

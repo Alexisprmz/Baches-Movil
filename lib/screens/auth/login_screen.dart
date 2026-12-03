@@ -16,10 +16,9 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'ciudadano@sma.gob.mx');
-  final _passwordController = TextEditingController(text: 'Ciudadano123!');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _keepSessionActive = true;
 
   @override
   void dispose() {
@@ -165,30 +164,49 @@ class _LoginScreenState extends State<LoginScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Contraseña',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppTheme.slateDark,
+                                const Expanded(
+                                  child: Text(
+                                    'Contraseña',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.slateDark,
+                                    ),
                                   ),
                                 ),
-                                InkWell(
-                                  onTap: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Para recuperar tu contraseña comunicate al 072 o a la Dirección de Infraestructura.',
-                                        ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: InkWell(
+                                    onTap: () {
+                                      ScaffoldMessenger.maybeOf(context)
+                                        ?..clearSnackBars()
+                                        ..showSnackBar(
+                                          SnackBar(
+                                            behavior: SnackBarBehavior.floating,
+                                            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            content: const Text(
+                                              'Para recuperar tu contraseña comunicate al 072 o a la Dirección de Infraestructura.',
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        );
+                                    },
+                                    child: const Text(
+                                      '¿Olvidaste tu contraseña?',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.primaryBlue,
                                       ),
-                                    );
-                                  },
-                                  child: const Text(
-                                    '¿Olvidaste tu contraseña?',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.primaryBlue,
                                     ),
                                   ),
                                 ),
@@ -217,34 +235,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: 14),
-
-                            // Checkbox Mantener sesión activa
-                            Row(
-                              children: [
-                                SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: Checkbox(
-                                    value: _keepSessionActive,
-                                    activeColor: AppTheme.primaryBlue,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                                    onChanged: (val) => setState(() => _keepSessionActive = val ?? true),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                const Expanded(
-                                  child: Text(
-                                    'Mantener sesión activa en este dispositivo',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppTheme.slateMedium,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-
                             if (auth.errorMessage != null) ...[
                               const SizedBox(height: 14),
                               ErrorBanner(message: auth.errorMessage!),

@@ -38,14 +38,19 @@ class ReportCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          report.displayFolio,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.primaryBlue,
+                        Expanded(
+                          child: Text(
+                            report.displayFolio,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.primaryBlue,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         StatusChip(report.status, dense: true),
                       ],
                     ),
@@ -87,11 +92,17 @@ class ReportCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         UrgencyChip(report.urgency, dense: true),
-                        Text(
-                          _dateFormat.format(report.createdAt),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.slateMuted,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            _dateFormat.format(report.createdAt),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.slateMuted,
+                            ),
                           ),
                         ),
                       ],
@@ -122,6 +133,7 @@ class ReportCard extends StatelessWidget {
         child: photo != null && photo.isNotEmpty
             ? Image.network(
                 photo,
+                headers: const {'X-Pinggy-No-Screen': 'true'},
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => _placeholder(),
               )
