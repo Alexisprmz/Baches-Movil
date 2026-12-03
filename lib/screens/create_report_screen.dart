@@ -29,6 +29,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
 
   final _formKey = GlobalKey<FormState>();
   final _referencesController = TextEditingController();
+  final _customDamageController = TextEditingController();
   final _addressController = TextEditingController(text: 'Calle Cardón #64, Col. Palmita de Landeta, San Miguel de Allende');
   final _mapController = MapController();
   final _locationService = LocationService();
@@ -47,6 +48,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     (title: 'Hundimiento', subtitle: 'Falla estructural', urgency: Urgency.media),
     (title: 'Socavón Peligro', subtitle: 'Riesgo inminente', urgency: Urgency.alta),
     (title: 'Rejilla o Registro', subtitle: 'Drenaje expuesto', urgency: Urgency.media),
+    (title: 'Otra', subtitle: 'Escribir categoría', urgency: Urgency.media),
   ];
 
   @override
@@ -58,6 +60,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   @override
   void dispose() {
     _referencesController.dispose();
+    _customDamageController.dispose();
     _addressController.dispose();
     _mapController.dispose();
     super.dispose();
@@ -154,17 +157,27 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       });
       return;
     }
+    final damageCategory = _selectedDamageType == 'Otra'
+        ? _customDamageController.text.trim()
+        : _selectedDamageType;
+    if (_selectedDamageType == 'Otra' && damageCategory.isEmpty) {
+      setState(() {
+        _error = 'Por favor escribe la categoría del daño.';
+      });
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
     });
 
     try {
-      final desc = '$_selectedDamageType: ${_referencesController.text.trim()}'.trim();
+      final refs = _referencesController.text.trim();
+      final desc = refs.isNotEmpty ? '$damageCategory: $refs' : damageCategory;
       final detail = await context.read<CitizenReportsProvider>().createReport(
-        description: desc.isNotEmpty ? desc : _selectedDamageType,
-        damageType: _selectedDamageType,
-        references: _referencesController.text.trim(),
+        description: desc,
+        damageType: damageCategory,
+        references: refs,
         latitude: _position.latitude,
         longitude: _position.longitude,
         urgency: _currentUrgency,
@@ -718,6 +731,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                   children: [
                                     Text(
                                       opt.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w800,
@@ -726,6 +741,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                     ),
                                     Text(
                                       opt.subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 10.5,
                                         color: isSelected ? Colors.white70 : AppTheme.slateMuted,
@@ -740,6 +757,33 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                       );
                     }).toList(),
                   ),
+                  if (_selectedDamageType == 'Otra') ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _customDamageController,
+                      textCapitalization: TextCapitalization.sentences,
+                      maxLength: 60,
+                      decoration: InputDecoration(
+                        labelText: 'Especifica la categoría',
+                        hintText: 'Ej. Tapa rota, adoquín suelto, grieta...',
+                        counterText: '',
+                        filled: true,
+                        fillColor: Colors.white,
+                        prefixIcon: const Icon(
+                          Icons.edit_note,
+                          color: AppTheme.primaryBlue,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
 
                   // Banner de Prioridad Calculada por Recurrencia en Ubicación (3+ reportes = Urgente)
