@@ -99,9 +99,14 @@
           var img = new Image();
           img.onload = function () {
             try {
-              var maxDim = 1024;
+              var maxDim = 900;
               var w = img.naturalWidth || img.width;
               var h = img.naturalHeight || img.height;
+              if (!w || !h) {
+                URL.revokeObjectURL(url);
+                resolve('');
+                return;
+              }
               if (w > maxDim || h > maxDim) {
                 if (w >= h) {
                   h = Math.round((h * maxDim) / w);
@@ -118,7 +123,7 @@
               ctx.fillStyle = '#FFFFFF';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
-              var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.68);
               URL.revokeObjectURL(url);
               var commaIdx = dataUrl.indexOf(',');
               resolve(commaIdx !== -1 ? dataUrl.substring(commaIdx + 1) : '');
@@ -137,6 +142,57 @@
         }
       });
     };
+
+    (function () {
+      var audioCtx = null;
+      function ensureAudio() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+      function unlockAudio() {
+        ensureAudio();
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(function () {});
+        }
+        window.removeEventListener('pointerdown', unlockAudio);
+        window.removeEventListener('keydown', unlockAudio);
+      }
+      window.addEventListener('pointerdown', unlockAudio, { once: true });
+      window.addEventListener('keydown', unlockAudio, { once: true });
+
+      function playTone(ctx, freq, start, duration) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.2, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+
+      window._playCitizenNotification = function (title, body) {
+        try {
+          var ctx = ensureAudio();
+          if (ctx) {
+            var now = ctx.currentTime;
+            playTone(ctx, 880, now, 0.14);
+            playTone(ctx, 1174.66, now + 0.12, 0.22);
+          }
+          if (title && 'Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body: body || '' });
+          }
+        } catch (_) {}
+      };
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

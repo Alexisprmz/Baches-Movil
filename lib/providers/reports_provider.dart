@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/api_exception.dart';
+import '../core/notification_sound.dart';
 import '../models/report.dart';
 import '../models/report_enums.dart';
 import '../services/reports_service.dart';
@@ -37,6 +38,9 @@ class CitizenReportsProvider extends ChangeNotifier {
 
   List<CitizenReportListItem> _reports = const [];
   final Set<String> _readNotificationIds = <String>{};
+  final Set<String> _knownNotificationIds = <String>{};
+  bool _notificationsInitialized = false;
+  CitizenNotificationItem? _latestAlert;
   ReportStatus? _filter;
   bool _loading = false;
   bool _hasLoadedOnce = false;
@@ -104,6 +108,12 @@ class CitizenReportsProvider extends ChangeNotifier {
   int get unreadNotificationsCount =>
       notifications.where((n) => !n.isRead).length;
 
+  CitizenNotificationItem? consumeLatestAlert() {
+    final alert = _latestAlert;
+    _latestAlert = null;
+    return alert;
+  }
+
   void markNotificationAsRead(String id) {
     if (_readNotificationIds.add(id)) {
       notifyListeners();
@@ -142,6 +152,9 @@ class CitizenReportsProvider extends ChangeNotifier {
     _generation++;
     _reports = const [];
     _readNotificationIds.clear();
+    _knownNotificationIds.clear();
+    _notificationsInitialized = false;
+    _latestAlert = null;
     _filter = null;
     _loading = false;
     _hasLoadedOnce = false;
@@ -164,6 +177,29 @@ class CitizenReportsProvider extends ChangeNotifier {
       _reports = page.items;
       _errorMessage = null;
       _hasLoadedOnce = true;
+
+      final currentNotifications = notifications;
+      if (!_notificationsInitialized) {
+        for (final item in currentNotifications) {
+          _knownNotificationIds.add(item.id);
+        }
+        _notificationsInitialized = true;
+      } else {
+        final fresh = currentNotifications
+            .where((item) => !_knownNotificationIds.contains(item.id))
+            .toList();
+        if (fresh.isNotEmpty) {
+          for (final item in fresh) {
+            _knownNotificationIds.add(item.id);
+          }
+          final newest = fresh.first;
+          _latestAlert = newest;
+          playCitizenNotificationSound(
+            title: newest.title,
+            body: newest.body,
+          );
+        }
+      }
     } on ApiException catch (error) {
       if (generation != _generation) return;
       _errorMessage = error.message;
@@ -211,7 +247,29 @@ class CitizenReportsProvider extends ChangeNotifier {
       photoName: photoName,
     );
 
-    await refresh();
+    final optimisticItem = CitizenReportListItem(
+      id: detail.id,
+      description: detail.description,
+      latitude: detail.latitude,
+      longitude: detail.longitude,
+      address: detail.address,
+      photoUrl: detail.photoUrl,
+      status: detail.status,
+      urgency: detail.urgency,
+      jurisdiction: detail.jurisdiction,
+      createdAt: detail.createdAt,
+      updatedAt: detail.updatedAt,
+      folio: detail.folio,
+      damageType: detail.damageType,
+      assignedCrew: detail.assignedCrew,
+      progressStep: detail.progressStep,
+      estimatedTime: detail.estimatedTime,
+      rating: detail.rating,
+    );
+    _reports = [optimisticItem, ..._reports];
+    _hasLoadedOnce = true;
+    notifyListeners();
+    refresh();
     return detail;
   }
 

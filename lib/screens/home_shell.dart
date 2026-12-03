@@ -21,6 +21,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _currentIndex = 0;
   Timer? _refreshTimer;
+  CitizenReportsProvider? _reportsProvider;
 
   @override
   void initState() {
@@ -28,18 +29,36 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final reports = context.read<CitizenReportsProvider>();
+      _reportsProvider = reports;
+      reports.addListener(_onReportsChanged);
       reports.reset();
       reports.load();
     });
-    _refreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+    _refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (!mounted) return;
       if (ModalRoute.of(context)?.isCurrent != true) return;
       context.read<CitizenReportsProvider>().refresh();
     });
   }
 
+  void _onReportsChanged() {
+    if (!mounted) return;
+    final alert = _reportsProvider?.consumeLatestAlert();
+    if (alert == null) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${alert.title}\n${alert.body}'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
   @override
   void dispose() {
+    _reportsProvider?.removeListener(_onReportsChanged);
     _refreshTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
