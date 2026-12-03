@@ -1,18 +1,14 @@
-import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/citizen.dart';
 
-/// Persistencia local de la sesión del ciudadano.
+/// Manejo de sesión sin persistencia local (requiere login al reiniciar).
 class SessionStorage {
   static const _tokenKey = 'citizen.token';
   static const _citizenKey = 'citizen.profile';
 
   Future<void> save(String token, Citizen citizen) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, token);
-    await prefs.setString(_citizenKey, jsonEncode(citizen.toJson()));
+    // No persistir sesión entre recargas/reinicios
   }
 
   Future<void> clear() async {
@@ -22,18 +18,11 @@ class SessionStorage {
   }
 
   Future<String?> readToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_tokenKey);
+    await clear();
+    return null;
   }
 
   Future<Citizen?> readCitizen() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_citizenKey);
-    if (raw == null) return null;
-    try {
-      return Citizen.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-    } catch (_) {
-      return null;
-    }
+    return null;
   }
 }
