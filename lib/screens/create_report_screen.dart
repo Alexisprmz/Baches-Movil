@@ -111,6 +111,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       );
       if (file == null) return;
       final rawBytes = await file.readAsBytes();
+      if (rawBytes.isEmpty) {
+        if (!mounted) return;
+        setState(() => _error = 'La imagen seleccionada está vacía. Intenta con otra.');
+        return;
+      }
       final compressed = await compressReportPhoto(rawBytes, file.name);
       if (!mounted) return;
       setState(() {
@@ -172,7 +177,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => ReportDetailScreen(reportId: detail.id, initialDetail: detail),
+          builder: (_) => ReportDetailScreen(
+            reportId: detail.id,
+            initialDetail: detail,
+            initialPhotoBytes: _photoBytes,
+          ),
         ),
       );
     } on ApiException catch (error) {
@@ -220,29 +229,18 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
-                        'PASO 1 DE 3',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                          color: AppTheme.slateMuted,
-                        ),
+                  const Expanded(
+                    child: Text(
+                      'Evidencia y Ubicación',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.slateDark,
+                        letterSpacing: -0.3,
                       ),
-                      Text(
-                        'Evidencia y Ubicación',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.slateDark,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   const Spacer(),
                   TextButton(
