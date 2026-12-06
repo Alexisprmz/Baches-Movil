@@ -51,6 +51,11 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
   void initState() {
     super.initState();
     _selected = widget.initialReport;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<CitizenReportsProvider>().loadAllMapReports();
+      }
+    });
   }
 
   List<CitizenReportListItem> _filtered(List<CitizenReportListItem> all) {
@@ -85,7 +90,9 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CitizenReportsProvider>();
-    final all = provider.reports;
+    final all = provider.allMapReports.isNotEmpty
+        ? provider.allMapReports
+        : provider.reports;
     final filtered = _filtered(all);
     final selected = _selected ?? (filtered.isNotEmpty ? filtered.first : null);
     final initialCenter = widget.initialReport != null

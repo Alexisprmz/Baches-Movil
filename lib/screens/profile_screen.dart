@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/config.dart';
 import '../core/layout.dart';
 import '../providers/auth_provider.dart';
 import '../providers/reports_provider.dart';
@@ -129,15 +128,6 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.info_outline, color: AppTheme.slateMuted),
-                  title: const Text('Versión del Sistema', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  trailing: Text(
-                    '${AppConfig.appVersion} (v4.2.1)',
-                    style: const TextStyle(fontSize: 12, color: AppTheme.slateMuted),
-                  ),
-                ),
-                const Divider(height: 1, color: Color(0xFFE2E8F0)),
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined, color: AppTheme.slateMuted),
                   title: const Text('Aviso de Privacidad Integral', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),

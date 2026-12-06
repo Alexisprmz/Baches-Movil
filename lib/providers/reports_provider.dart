@@ -37,6 +37,8 @@ class CitizenReportsProvider extends ChangeNotifier {
   final CitizenReportsService _service;
 
   List<CitizenReportListItem> _reports = const [];
+  List<CitizenReportListItem> _allMapReports = const [];
+  bool _loadingMapReports = false;
   final Set<String> _readNotificationIds = <String>{};
   final Set<String> _knownNotificationIds = <String>{};
   bool _notificationsInitialized = false;
@@ -48,6 +50,8 @@ class CitizenReportsProvider extends ChangeNotifier {
   int _generation = 0;
 
   List<CitizenReportListItem> get reports => _reports;
+  List<CitizenReportListItem> get allMapReports => _allMapReports;
+  bool get isLoadingMapReports => _loadingMapReports;
   ReportStatus? get filter => _filter;
   bool get isLoading => _loading;
   bool get hasLoadedOnce => _hasLoadedOnce;
@@ -151,6 +155,8 @@ class CitizenReportsProvider extends ChangeNotifier {
   void reset() {
     _generation++;
     _reports = const [];
+    _allMapReports = const [];
+    _loadingMapReports = false;
     _readNotificationIds.clear();
     _knownNotificationIds.clear();
     _notificationsInitialized = false;
@@ -215,6 +221,19 @@ class CitizenReportsProvider extends ChangeNotifier {
   }
 
   Future<void> refresh() => load(showSpinner: false);
+
+  Future<void> loadAllMapReports() async {
+    _loadingMapReports = true;
+    notifyListeners();
+    try {
+      _allMapReports = await _service.fetchAllMapReports();
+    } catch (_) {
+      // Mantiene la lista previa si falla la red
+    } finally {
+      _loadingMapReports = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> setFilter(ReportStatus? status) async {
     if (_filter == status) return;

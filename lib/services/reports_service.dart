@@ -76,6 +76,17 @@ class CitizenReportsService {
     return CitizenReportDetail.fromJson(data);
   }
 
+  Future<List<CitizenReportListItem>> fetchAllMapReports() async {
+    final data = await _client.get('/api/citizen/reports/map');
+    if (data is! List) {
+      throw const ApiException('Respuesta inválida al cargar el mapa.');
+    }
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(CitizenReportListItem.fromJson)
+        .toList();
+  }
+
   Future<String?> reverseGeocode(double latitude, double longitude) async {
     final data = await _client.get(
       '/api/reports/geocode/reverse',
