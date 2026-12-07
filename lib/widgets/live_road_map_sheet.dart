@@ -14,6 +14,7 @@ void showLiveRoadMapSheet(
   BuildContext context, {
   required ValueChanged<String> onOpenReport,
   CitizenReportListItem? initialReport,
+  LatLng? userLocation,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -22,6 +23,7 @@ void showLiveRoadMapSheet(
     builder: (_) => _LiveRoadMapSheet(
       onOpenReport: onOpenReport,
       initialReport: initialReport,
+      userLocation: userLocation,
     ),
   );
 }
@@ -30,10 +32,12 @@ class _LiveRoadMapSheet extends StatefulWidget {
   const _LiveRoadMapSheet({
     required this.onOpenReport,
     this.initialReport,
+    this.userLocation,
   });
 
   final ValueChanged<String> onOpenReport;
   final CitizenReportListItem? initialReport;
+  final LatLng? userLocation;
 
   @override
   State<_LiveRoadMapSheet> createState() => _LiveRoadMapSheetState();
@@ -97,9 +101,10 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
     final selected = _selected ?? (filtered.isNotEmpty ? filtered.first : null);
     final initialCenter = widget.initialReport != null
         ? LatLng(widget.initialReport!.latitude, widget.initialReport!.longitude)
-        : (selected != null
-              ? LatLng(selected.latitude, selected.longitude)
-              : _smaCenter);
+        : (widget.userLocation ??
+              (selected != null
+                  ? LatLng(selected.latitude, selected.longitude)
+                  : _smaCenter));
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.86,
@@ -252,6 +257,33 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
                         );
                       }).toList(),
                     ),
+                    if (widget.userLocation != null)
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: widget.userLocation!,
+                            width: 26,
+                            height: 26,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2563EB),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 3,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x552563EB),
+                                    blurRadius: 10,
+                                    spreadRadius: 3,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
 

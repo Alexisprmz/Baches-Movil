@@ -40,6 +40,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   Uint8List? _photoBytes;
   String? _photoName;
   bool _locating = false;
+  bool _mapReady = false;
   bool _submitting = false;
   String? _error;
 
@@ -77,7 +78,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       if (!mounted) return;
       final target = LatLng(position.latitude, position.longitude);
       setState(() => _position = target);
-      _mapController.move(target, 16);
+      if (_mapReady) {
+        _mapController.move(target, 16.5);
+      }
       await _reverseGeocode(target);
     } catch (_) {
       // Fallback a coordenadas de San Miguel de Allende
@@ -549,7 +552,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                             mapController: _mapController,
                             options: MapOptions(
                               initialCenter: _position,
-                              initialZoom: 16,
+                              initialZoom: 16.5,
+                              onMapReady: () {
+                                _mapReady = true;
+                                _mapController.move(_position, 16.5);
+                              },
                               onTap: (_, point) {
                                 setState(() => _position = point);
                                 _reverseGeocode(point);

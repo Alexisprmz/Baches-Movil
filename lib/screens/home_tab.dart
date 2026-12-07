@@ -18,11 +18,13 @@ class HomeTab extends StatelessWidget {
     required this.onReportTap,
     required this.onViewAll,
     required this.onCreateReport,
+    this.userLocation,
   });
 
   final ValueChanged<String> onReportTap;
   final VoidCallback onViewAll;
   final VoidCallback onCreateReport;
+  final LatLng? userLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -407,12 +409,17 @@ class HomeTab extends StatelessWidget {
         )
         .length;
     final displayCount = inWorkCount > 0 ? inWorkCount : activeReports.length;
-    final centerPoint = activeReports.isNotEmpty
-        ? LatLng(activeReports.first.latitude, activeReports.first.longitude)
-        : const LatLng(20.9144, -100.7439);
+    final centerPoint = userLocation ??
+        (activeReports.isNotEmpty
+            ? LatLng(activeReports.first.latitude, activeReports.first.longitude)
+            : const LatLng(20.9144, -100.7439));
 
     return InkWell(
-      onTap: () => showLiveRoadMapSheet(context, onOpenReport: onReportTap),
+      onTap: () => showLiveRoadMapSheet(
+        context,
+        onOpenReport: onReportTap,
+        userLocation: userLocation,
+      ),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -512,38 +519,66 @@ class HomeTab extends StatelessWidget {
                   children: [
                     IgnorePointer(
                       child: FlutterMap(
+                        key: ValueKey(
+                          '${centerPoint.latitude.toStringAsFixed(4)}_${centerPoint.longitude.toStringAsFixed(4)}',
+                        ),
                         options: MapOptions(
                           initialCenter: centerPoint,
-                          initialZoom: 13.8,
+                          initialZoom: 14.5,
                         ),
                         children: [
                           CitizenMapStyle.roadmap.buildTileLayer(),
                           MarkerLayer(
-                            markers: allReports.take(60).map((r) {
-                              final color = r.status == ReportStatus.reparado
-                                  ? const Color(0xFF16A34A)
-                                  : r.urgency == Urgency.alta
-                                  ? const Color(0xFFDC2626)
-                                  : (r.status == ReportStatus.enReparacion ||
-                                        r.status == ReportStatus.enRevision)
-                                  ? const Color(0xFFEA580C)
-                                  : AppTheme.primaryBlue;
-                              return Marker(
-                                point: LatLng(r.latitude, r.longitude),
-                                width: 18,
-                                height: 18,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 2,
+                            markers: [
+                              ...allReports.take(60).map((r) {
+                                final color = r.status == ReportStatus.reparado
+                                    ? const Color(0xFF16A34A)
+                                    : r.urgency == Urgency.alta
+                                    ? const Color(0xFFDC2626)
+                                    : (r.status == ReportStatus.enReparacion ||
+                                          r.status == ReportStatus.enRevision)
+                                    ? const Color(0xFFEA580C)
+                                    : AppTheme.primaryBlue;
+                                return Marker(
+                                  point: LatLng(r.latitude, r.longitude),
+                                  width: 18,
+                                  height: 18,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: color,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                              if (userLocation != null)
+                                Marker(
+                                  point: userLocation!,
+                                  width: 22,
+                                  height: 22,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2563EB),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 3,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x552563EB),
+                                          blurRadius: 8,
+                                          spreadRadius: 2,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                            ],
                           ),
                         ],
                       ),

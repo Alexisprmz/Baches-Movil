@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/reports_provider.dart';
+import '../services/location_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/notifications_sheet.dart';
 import 'create_report_screen.dart';
@@ -22,6 +24,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int _currentIndex = 0;
   Timer? _refreshTimer;
   CitizenReportsProvider? _reportsProvider;
+  final _locationService = LocationService();
+  LatLng? _userLocation;
 
   @override
   void initState() {
@@ -34,6 +38,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       reports.reset();
       reports.load();
       reports.loadAllMapReports();
+      _loadUserLocation();
     });
     _refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (!mounted) return;
@@ -42,6 +47,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       provider.refresh();
       provider.loadAllMapReports();
     });
+  }
+
+  Future<void> _loadUserLocation() async {
+    try {
+      final pos = await _locationService.getCurrentPosition();
+      if (!mounted) return;
+      setState(() => _userLocation = LatLng(pos.latitude, pos.longitude));
+    } catch (_) {
+      // Mantiene centro por defecto si el usuario rechaza ubicación
+    }
   }
 
   void _onReportsChanged() {
@@ -256,6 +271,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onReportTap: _openReport,
             onViewAll: () => setState(() => _currentIndex = 1),
             onCreateReport: _openCreateReport,
+            userLocation: _userLocation,
           ),
           HistoryScreen(
             onReportTap: _openReport,
