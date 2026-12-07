@@ -30,7 +30,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   final _formKey = GlobalKey<FormState>();
   final _referencesController = TextEditingController();
   final _customDamageController = TextEditingController();
-  final _addressController = TextEditingController(text: 'Calle Cardón #64, Col. Palmita de Landeta, San Miguel de Allende');
+  final _addressController = TextEditingController(text: 'Obteniendo ubicación actual...');
   final _mapController = MapController();
   final _locationService = LocationService();
   final _picker = ImagePicker();
@@ -85,7 +85,12 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     } catch (_) {
       // Fallback a coordenadas de San Miguel de Allende
       if (mounted) {
-        setState(() => _position = _defaultCenter);
+        setState(() {
+          _position = _defaultCenter;
+          if (_addressController.text == 'Obteniendo ubicación actual...') {
+            _addressController.text = 'San Miguel de Allende, Gto.';
+          }
+        });
       }
     } finally {
       if (mounted) setState(() => _locating = false);

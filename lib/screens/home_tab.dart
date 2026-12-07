@@ -520,17 +520,29 @@ class HomeTab extends StatelessWidget {
                     IgnorePointer(
                       child: FlutterMap(
                         key: ValueKey(
-                          '${centerPoint.latitude.toStringAsFixed(4)}_${centerPoint.longitude.toStringAsFixed(4)}',
+                          'preview_${allReports.length}_${centerPoint.latitude.toStringAsFixed(3)}_${centerPoint.longitude.toStringAsFixed(3)}',
                         ),
                         options: MapOptions(
                           initialCenter: centerPoint,
-                          initialZoom: 14.5,
+                          initialZoom: 13.5,
+                          initialCameraFit: allReports.length >= 2
+                              ? CameraFit.coordinates(
+                                  coordinates: [
+                                    ...allReports.map(
+                                      (r) => LatLng(r.latitude, r.longitude),
+                                    ),
+                                    if (userLocation != null) userLocation!,
+                                  ],
+                                  padding: const EdgeInsets.all(22),
+                                  maxZoom: 15.0,
+                                )
+                              : null,
                         ),
                         children: [
                           CitizenMapStyle.roadmap.buildTileLayer(),
                           MarkerLayer(
                             markers: [
-                              ...allReports.take(60).map((r) {
+                              ...allReports.map((r) {
                                 final color = r.status == ReportStatus.reparado
                                     ? const Color(0xFF16A34A)
                                     : r.urgency == Urgency.alta

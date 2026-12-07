@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:geolocator/geolocator.dart';
 
 /// Servicio de geolocalización del dispositivo.
@@ -35,12 +36,16 @@ class LocationService {
         ),
       );
     } catch (_) {
-      final last = await Geolocator.getLastKnownPosition();
-      if (last != null) return last;
+      if (!kIsWeb) {
+        try {
+          final last = await Geolocator.getLastKnownPosition();
+          if (last != null) return last;
+        } catch (_) {}
+      }
       return Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 4),
+          timeLimit: Duration(seconds: 6),
         ),
       );
     }

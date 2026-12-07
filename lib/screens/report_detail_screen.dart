@@ -903,6 +903,7 @@ class _ReportMapPreview extends StatelessWidget {
               point: point,
               width: 40,
               height: 40,
+              alignment: Alignment.topCenter,
               child: const Icon(
                 Icons.location_on,
                 color: AppTheme.primaryBlue,
