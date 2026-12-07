@@ -156,9 +156,6 @@
       }
       function unlockAudio() {
         ensureAudio();
-        if ('Notification' in window && Notification.permission === 'default') {
-          Notification.requestPermission().catch(function () {});
-        }
         window.removeEventListener('pointerdown', unlockAudio);
         window.removeEventListener('keydown', unlockAudio);
       }
