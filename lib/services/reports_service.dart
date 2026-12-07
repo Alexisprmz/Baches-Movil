@@ -109,6 +109,73 @@ class CitizenReportsService {
     }
 
     try {
+      final nomUri = Uri.https('nominatim.openstreetmap.org', '/reverse', {
+        'format': 'jsonv2',
+        'lat': latitude.toString(),
+        'lon': longitude.toString(),
+        'zoom': '18',
+        'addressdetails': '1',
+        'accept-language': 'es',
+      });
+      final nomRes = await http.get(nomUri).timeout(const Duration(seconds: 6));
+      if (nomRes.statusCode == 200 && nomRes.body.isNotEmpty) {
+        final json = jsonDecode(nomRes.body) as Map<String, dynamic>;
+        final addr = json['address'] as Map<String, dynamic>?;
+        if (addr != null) {
+          final road = (addr['road'] ?? addr['pedestrian'] ?? addr['residential']) as String?;
+          final house = addr['house_number'] as String?;
+          final hood = (addr['neighbourhood'] ?? addr['suburb'] ?? addr['quarter']) as String?;
+          final city = (addr['city'] ?? addr['town'] ?? addr['village'] ?? addr['municipality']) as String?;
+          final state = addr['state'] as String?;
+          final streetPart = (road != null && road.trim().isNotEmpty)
+              ? (house != null && house.trim().isNotEmpty ? '${road.trim()} #${house.trim()}' : road.trim())
+              : null;
+          final parts = <String>[
+            if (streetPart != null) streetPart,
+            if (hood != null && hood.trim().isNotEmpty) hood.trim(),
+            if (city != null && city.trim().isNotEmpty) city.trim(),
+            if (state != null && state.trim().isNotEmpty) state.trim(),
+          ];
+          if (parts.isNotEmpty) return parts.join(', ');
+        }
+        final display = json['display_name'] as String?;
+        if (display != null && display.trim().isNotEmpty) return display.trim();
+      }
+    } catch (_) {}
+
+    try {
+      final photonUri = Uri.https('photon.komoot.io', '/reverse', {
+        'lat': latitude.toString(),
+        'lon': longitude.toString(),
+      });
+      final pRes = await http.get(photonUri).timeout(const Duration(seconds: 6));
+      if (pRes.statusCode == 200 && pRes.body.isNotEmpty) {
+        final json = jsonDecode(pRes.body) as Map<String, dynamic>;
+        final features = json['features'] as List?;
+        if (features != null && features.isNotEmpty) {
+          final props = (features.first as Map<String, dynamic>)['properties'] as Map<String, dynamic>?;
+          if (props != null) {
+            final street = (props['street'] ?? props['name']) as String?;
+            final house = props['housenumber'] as String?;
+            final hood = (props['district'] ?? props['locality']) as String?;
+            final city = props['city'] as String?;
+            final state = props['state'] as String?;
+            final streetPart = (street != null && street.trim().isNotEmpty)
+                ? (house != null && house.trim().isNotEmpty ? '${street.trim()} #${house.trim()}' : street.trim())
+                : null;
+            final parts = <String>[
+              if (streetPart != null) streetPart,
+              if (hood != null && hood.trim().isNotEmpty) hood.trim(),
+              if (city != null && city.trim().isNotEmpty) city.trim(),
+              if (state != null && state.trim().isNotEmpty) state.trim(),
+            ];
+            if (parts.isNotEmpty) return parts.join(', ');
+          }
+        }
+      }
+    } catch (_) {}
+
+    try {
       final uri = Uri.https('api.bigdatacloud.net', '/data/reverse-geocode-client', {
         'latitude': latitude.toString(),
         'longitude': longitude.toString(),
