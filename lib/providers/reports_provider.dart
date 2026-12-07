@@ -63,7 +63,7 @@ class CitizenReportsProvider extends ChangeNotifier {
       final id = '${r.id}_${r.status.name}_${r.urgency.name}';
       final address = (r.address != null && r.address!.trim().isNotEmpty)
           ? r.address!.split(',').first.trim()
-          : 'San Miguel de Allende';
+          : 'Ubicación registrada por GPS';
 
       String title;
       String body;

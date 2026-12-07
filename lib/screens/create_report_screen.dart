@@ -85,12 +85,12 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       });
       await _reverseGeocode(target);
     } catch (_) {
-      // Fallback a coordenadas de San Miguel de Allende
       if (mounted) {
         setState(() {
           _position = _defaultCenter;
           if (_addressController.text == 'Obteniendo ubicación actual...') {
-            _addressController.text = 'San Miguel de Allende, Gto.';
+            _addressController.text =
+                'Ubicación (${_defaultCenter.latitude.toStringAsFixed(5)}, ${_defaultCenter.longitude.toStringAsFixed(5)})';
           }
         });
       }
@@ -111,7 +111,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         });
       } else if (_addressController.text == 'Obteniendo ubicación actual...') {
         setState(() {
-          _addressController.text = 'San Miguel de Allende, Gto.';
+          _addressController.text =
+              'Ubicación (${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)})';
         });
       }
     } catch (_) {
@@ -656,7 +657,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                 Text(
                                   _addressController.text.contains(',')
                                       ? _addressController.text.substring(_addressController.text.indexOf(',') + 1).trim()
-                                      : 'San Miguel de Allende, Gto.',
+                                      : 'Ubicación detectada por GPS',
                                   style: const TextStyle(fontSize: 11.5, color: AppTheme.slateMedium),
                                 ),
                               const SizedBox(height: 4),

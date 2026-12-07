@@ -411,8 +411,10 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  selected.address ??
-                                      'San Miguel de Allende, Gto.',
+                                  (selected.address != null &&
+                                          selected.address!.trim().isNotEmpty)
+                                      ? selected.address!
+                                      : 'Ubicación registrada por GPS',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(

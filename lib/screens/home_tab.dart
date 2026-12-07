@@ -382,7 +382,9 @@ class HomeTab extends StatelessWidget {
       folio: report.displayFolio,
       statusBadge: badge,
       title: report.description,
-      location: report.address ?? 'San Miguel de Allende, Gto.',
+      location: (report.address != null && report.address!.trim().isNotEmpty)
+          ? report.address!
+          : 'Ubicación registrada por GPS',
       timeAgo: dateFmt.format(report.updatedAt),
       imageUrl: (report.photoUrl != null && report.photoUrl!.isNotEmpty)
           ? report.photoUrl!
