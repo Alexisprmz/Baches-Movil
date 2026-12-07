@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/error_banner.dart';
+import '../../widgets/privacy_policy_dialog.dart';
 import '../../widgets/sma_logo.dart';
 import 'register_screen.dart';
 
@@ -306,41 +307,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
 
-                  // Footer institucional
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.verified_user_outlined, size: 14, color: AppTheme.slateMuted),
-                      SizedBox(width: 6),
-                      Text(
-                        'PLATAFORMA CIFRADA SSL 256-BIT',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: AppTheme.slateMuted,
+                  // Solo Aviso de Privacidad
+                  Center(
+                    child: InkWell(
+                      onTap: () => showPrivacyPolicyDialog(context),
+                      borderRadius: BorderRadius.circular(8),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text(
+                          'Aviso de Privacidad',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.primaryBlue,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Gobierno Municipal de San Miguel de Allende · Dirección de Infraestructura',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Text('Aviso de Privacidad', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                      Text('   ·   ', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                      Text('Términos del Servicio', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                      Text('   ·   ', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
-                      Text('Atención 072', style: TextStyle(fontSize: 11, color: Color(0xFF64748B))),
-                    ],
+                    ),
                   ),
                 ],
               ),

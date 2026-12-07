@@ -5,6 +5,7 @@ import '../core/layout.dart';
 import '../providers/auth_provider.dart';
 import '../providers/reports_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/privacy_policy_dialog.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -129,6 +130,7 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
+                  onTap: () => showPrivacyPolicyDialog(context),
                   leading: const Icon(Icons.privacy_tip_outlined, color: AppTheme.slateMuted),
                   title: const Text('Aviso de Privacidad Integral', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   trailing: const Icon(Icons.chevron_right, size: 18, color: AppTheme.slateMuted),
