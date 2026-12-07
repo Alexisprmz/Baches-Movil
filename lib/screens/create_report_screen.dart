@@ -78,9 +78,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       if (!mounted) return;
       final target = LatLng(position.latitude, position.longitude);
       setState(() => _position = target);
-      if (_mapReady) {
-        _mapController.move(target, 16.5);
-      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _mapReady) {
+          _mapController.move(target, 16.5);
+        }
+      });
       await _reverseGeocode(target);
     } catch (_) {
       // Fallback a coordenadas de San Miguel de Allende
@@ -106,6 +108,10 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       if (address != null && address.isNotEmpty) {
         setState(() {
           _addressController.text = address;
+        });
+      } else if (_addressController.text == 'Obteniendo ubicación actual...') {
+        setState(() {
+          _addressController.text = 'San Miguel de Allende, Gto.';
         });
       }
     } catch (_) {
@@ -575,20 +581,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                     point: _position,
                                     width: 44,
                                     height: 44,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.primaryBlue,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(color: Colors.white, width: 2.5),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: AppTheme.primaryBlue.withValues(alpha: 0.4),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
-                                      ),
-                                      child: const Icon(Icons.flag, color: Colors.white, size: 22),
+                                    alignment: Alignment.topCenter,
+                                    child: const Icon(
+                                      Icons.location_on,
+                                      color: AppTheme.primaryBlue,
+                                      size: 42,
                                     ),
                                   ),
                                 ],

@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
 
 import '../core/api_client.dart';
 import '../core/api_exception.dart';
@@ -88,13 +91,62 @@ class CitizenReportsService {
   }
 
   Future<String?> reverseGeocode(double latitude, double longitude) async {
-    final data = await _client.get(
-      '/api/reports/geocode/reverse',
-      query: {'lat': latitude.toString(), 'lng': longitude.toString()},
-    );
-    if (data is Map<String, dynamic>) {
-      return data['address'] as String?;
+    try {
+      final data = await _client.get(
+        '/api/reports/geocode/reverse',
+        query: {'lat': latitude.toString(), 'lng': longitude.toString()},
+      );
+      if (data is Map<String, dynamic>) {
+        final addr = data['address'] as String?;
+        if (addr != null &&
+            addr.trim().isNotEmpty &&
+            !addr.startsWith('Ubicación (')) {
+          return addr;
+        }
+      }
+    } catch (_) {
+      // Fallback directo abajo
     }
+
+    try {
+      final uri = Uri.https('api.bigdatacloud.net', '/data/reverse-geocode-client', {
+        'latitude': latitude.toString(),
+        'longitude': longitude.toString(),
+        'localityLanguage': 'es',
+      });
+      final res = await http.get(uri).timeout(const Duration(seconds: 5));
+      if (res.statusCode == 200 && res.body.isNotEmpty) {
+        final json = jsonDecode(res.body) as Map<String, dynamic>;
+        final parts = <String>[
+          if ((json['locality'] as String?)?.trim().isNotEmpty == true)
+            (json['locality'] as String).trim(),
+          if ((json['city'] as String?)?.trim().isNotEmpty == true &&
+              json['city'] != json['locality'])
+            (json['city'] as String).trim(),
+          if ((json['principalSubdivision'] as String?)?.trim().isNotEmpty == true)
+            (json['principalSubdivision'] as String).trim(),
+        ];
+        if (parts.isNotEmpty) return parts.join(', ');
+      }
+    } catch (_) {}
+
     return null;
+  }
+
+  Future<List<({String displayName, double latitude, double longitude})>> searchAddress(
+    String query,
+  ) async {
+    final data = await _client.get(
+      '/api/reports/geocode/search',
+      query: {'q': query},
+    );
+    if (data is! List) return const [];
+    return data.whereType<Map<String, dynamic>>().map((item) {
+      return (
+        displayName: (item['displayName'] as String?) ?? '',
+        latitude: (item['latitude'] as num).toDouble(),
+        longitude: (item['longitude'] as num).toDouble(),
+      );
+    }).toList();
   }
 }
