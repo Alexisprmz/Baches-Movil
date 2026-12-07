@@ -306,7 +306,12 @@ class HomeTab extends StatelessWidget {
           const SizedBox(height: 24),
 
           // 5. Banner Interactivo de Atención Vial Activa
-          _buildActiveRoadWorkSection(context, reportsProvider.reports),
+          _buildActiveRoadWorkSection(
+            context,
+            reportsProvider.allMapReports.isNotEmpty
+                ? reportsProvider.allMapReports
+                : reportsProvider.reports,
+          ),
         ],
       ),
     );
@@ -514,16 +519,19 @@ class HomeTab extends StatelessWidget {
                         children: [
                           CitizenMapStyle.roadmap.buildTileLayer(),
                           MarkerLayer(
-                            markers: allReports.take(12).map((r) {
+                            markers: allReports.take(60).map((r) {
                               final color = r.status == ReportStatus.reparado
                                   ? const Color(0xFF16A34A)
                                   : r.urgency == Urgency.alta
                                   ? const Color(0xFFDC2626)
-                                  : const Color(0xFFEA580C);
+                                  : (r.status == ReportStatus.enReparacion ||
+                                        r.status == ReportStatus.enRevision)
+                                  ? const Color(0xFFEA580C)
+                                  : AppTheme.primaryBlue;
                               return Marker(
                                 point: LatLng(r.latitude, r.longitude),
-                                width: 22,
-                                height: 22,
+                                width: 18,
+                                height: 18,
                                 child: Container(
                                   decoration: BoxDecoration(
                                     color: color,

@@ -33,11 +33,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       reports.addListener(_onReportsChanged);
       reports.reset();
       reports.load();
+      reports.loadAllMapReports();
     });
     _refreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (!mounted) return;
       if (ModalRoute.of(context)?.isCurrent != true) return;
-      context.read<CitizenReportsProvider>().refresh();
+      final provider = context.read<CitizenReportsProvider>();
+      provider.refresh();
+      provider.loadAllMapReports();
     });
   }
 
