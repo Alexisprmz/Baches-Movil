@@ -18,6 +18,9 @@ class AppConfig {
       final host = Uri.base.host.isNotEmpty ? Uri.base.host : 'localhost';
       return 'http://$host:5109';
     }
+    if (kReleaseMode) {
+      return 'https://baches-api-ld44.onrender.com';
+    }
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:5109';
     }
