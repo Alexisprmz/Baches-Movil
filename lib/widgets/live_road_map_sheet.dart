@@ -48,7 +48,6 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
   static final _dateFormat = DateFormat('dd/MM/yyyy HH:mm');
 
   final MapController _mapController = MapController();
-  int _filterIndex = 0; // 0: Todos, 1: En obra/revisión, 2: Urgentes (3+), 3: Reparados
   CitizenReportListItem? _selected;
 
   @override
@@ -62,34 +61,11 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
     });
   }
 
-  List<CitizenReportListItem> _filtered(List<CitizenReportListItem> all) {
-    switch (_filterIndex) {
-      case 1:
-        return all
-            .where(
-              (r) =>
-                  r.status == ReportStatus.enReparacion ||
-                  r.status == ReportStatus.enRevision,
-            )
-            .toList();
-      case 2:
-        return all.where((r) => r.urgency == Urgency.alta).toList();
-      case 3:
-        return all.where((r) => r.status == ReportStatus.reparado).toList();
-      default:
-        return all;
-    }
+  List<CitizenReportListItem> _onlyInRepair(List<CitizenReportListItem> all) {
+    return all.where((r) => r.status == ReportStatus.enReparacion).toList();
   }
 
-  Color _markerColor(CitizenReportListItem r) {
-    if (r.status == ReportStatus.reparado) return const Color(0xFF16A34A);
-    if (r.urgency == Urgency.alta) return const Color(0xFFDC2626);
-    if (r.status == ReportStatus.enReparacion ||
-        r.status == ReportStatus.enRevision) {
-      return const Color(0xFFEA580C);
-    }
-    return AppTheme.primaryBlue;
-  }
+  Color _markerColor(CitizenReportListItem r) => const Color(0xFFEA580C);
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +73,7 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
     final all = provider.allMapReports.isNotEmpty
         ? provider.allMapReports
         : provider.reports;
-    final filtered = _filtered(all);
+    final filtered = _onlyInRepair(all);
     final selected = _selected ?? (filtered.isNotEmpty ? filtered.first : null);
     final initialCenter = widget.initialReport != null
         ? LatLng(widget.initialReport!.latitude, widget.initialReport!.longitude)
@@ -154,7 +130,7 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
                         ),
                       ),
                       Text(
-                        'Monitoreo de obras, cuadrillas y reportes ciudadanos',
+                        'Puntos donde se están reparando baches actualmente',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: AppTheme.slateMuted,
@@ -171,29 +147,41 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
             ),
           ),
 
-          // Filtros del mapa en vivo
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          // Indicador de puntos en reparación
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
-              children: [
-                _buildFilterChip(0, 'Todos (${all.length})'),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  1,
-                  'En Obra / Revisión (${all.where((r) => r.status == ReportStatus.enReparacion || r.status == ReportStatus.enRevision).length})',
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
                 ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  2,
-                  'Urgentes 3+ (${all.where((r) => r.urgency == Urgency.alta).length})',
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7ED),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFFED7AA)),
                 ),
-                const SizedBox(width: 8),
-                _buildFilterChip(
-                  3,
-                  'Reparados (${all.where((r) => r.status == ReportStatus.reparado).length})',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.construction,
+                      size: 14,
+                      color: Color(0xFFEA580C),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'En reparación (${filtered.length})',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFC2410C),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -304,17 +292,54 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _legendDot(const Color(0xFFDC2626), 'Urgente (3+)'),
-                        const SizedBox(width: 10),
-                        _legendDot(const Color(0xFFEA580C), 'En Obra'),
-                        const SizedBox(width: 10),
-                        _legendDot(const Color(0xFF16A34A), 'Reparado'),
+                        _legendDot(const Color(0xFFEA580C), 'En reparación'),
                       ],
                     ),
                   ),
                 ),
 
                 // Tarjeta inferior del reporte seleccionado en el mapa
+                if (selected == null)
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    bottom: 16,
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x1F0F172A),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 18,
+                            color: AppTheme.primaryBlue,
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'No hay baches en reparación activa en este momento.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.slateDark,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (selected != null)
                   Positioned(
                     left: 14,
@@ -464,32 +489,6 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(int index, String label) {
-    final isSelected = _filterIndex == index;
-    return InkWell(
-      onTap: () => setState(() {
-        _filterIndex = index;
-        _selected = null;
-      }),
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryBlue : const Color(0xFFF1F5F9),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: isSelected ? Colors.white : AppTheme.slateDark,
-          ),
-        ),
       ),
     );
   }

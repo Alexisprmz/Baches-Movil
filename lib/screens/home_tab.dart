@@ -399,21 +399,13 @@ class HomeTab extends StatelessWidget {
     BuildContext context,
     List<CitizenReportListItem> allReports,
   ) {
-    final activeReports = allReports
-        .where((r) => r.status != ReportStatus.reparado)
+    final repairReports = allReports
+        .where((r) => r.status == ReportStatus.enReparacion)
         .toList();
-    final inWorkCount = allReports
-        .where(
-          (r) =>
-              r.status == ReportStatus.enReparacion ||
-              r.status == ReportStatus.enRevision ||
-              r.urgency == Urgency.alta,
-        )
-        .length;
-    final displayCount = inWorkCount > 0 ? inWorkCount : activeReports.length;
+    final displayCount = repairReports.length;
     final centerPoint = userLocation ??
-        (activeReports.isNotEmpty
-            ? LatLng(activeReports.first.latitude, activeReports.first.longitude)
+        (repairReports.isNotEmpty
+            ? LatLng(repairReports.first.latitude, repairReports.first.longitude)
             : const LatLng(20.9144, -100.7439));
 
     return InkWell(
@@ -522,15 +514,15 @@ class HomeTab extends StatelessWidget {
                     IgnorePointer(
                       child: FlutterMap(
                         key: ValueKey(
-                          'preview_${allReports.length}_${centerPoint.latitude.toStringAsFixed(3)}_${centerPoint.longitude.toStringAsFixed(3)}',
+                          'preview_${repairReports.length}_${centerPoint.latitude.toStringAsFixed(3)}_${centerPoint.longitude.toStringAsFixed(3)}',
                         ),
                         options: MapOptions(
                           initialCenter: centerPoint,
                           initialZoom: 13.5,
-                          initialCameraFit: allReports.length >= 2
+                          initialCameraFit: repairReports.length >= 2
                               ? CameraFit.coordinates(
                                   coordinates: [
-                                    ...allReports.map(
+                                    ...repairReports.map(
                                       (r) => LatLng(r.latitude, r.longitude),
                                     ),
                                     if (userLocation != null) userLocation!,
@@ -544,22 +536,14 @@ class HomeTab extends StatelessWidget {
                           CitizenMapStyle.roadmap.buildTileLayer(),
                           MarkerLayer(
                             markers: [
-                              ...allReports.map((r) {
-                                final color = r.status == ReportStatus.reparado
-                                    ? const Color(0xFF16A34A)
-                                    : r.urgency == Urgency.alta
-                                    ? const Color(0xFFDC2626)
-                                    : (r.status == ReportStatus.enReparacion ||
-                                          r.status == ReportStatus.enRevision)
-                                    ? const Color(0xFFEA580C)
-                                    : AppTheme.primaryBlue;
+                              ...repairReports.map((r) {
                                 return Marker(
                                   point: LatLng(r.latitude, r.longitude),
                                   width: 18,
                                   height: 18,
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      color: color,
+                                      color: const Color(0xFFEA580C),
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: Colors.white,
@@ -627,7 +611,9 @@ class HomeTab extends StatelessWidget {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                '$displayCount puntos en monitoreo vial',
+                                displayCount == 1
+                                    ? '1 punto en reparación'
+                                    : '$displayCount puntos en reparación',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
