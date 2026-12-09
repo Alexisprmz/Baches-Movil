@@ -51,12 +51,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _loadUserLocation() async {
     try {
-      final pos = await _locationService.getCurrentPosition();
-      if (!mounted) return;
+      final pos = await _locationService.getCurrentPositionIfPermitted();
+      if (!mounted || pos == null) return;
       setState(() => _userLocation = LatLng(pos.latitude, pos.longitude));
-    } catch (_) {
-      // Mantiene centro por defecto si el usuario rechaza ubicación
-    }
+    } catch (_) {}
   }
 
   void _onReportsChanged() {

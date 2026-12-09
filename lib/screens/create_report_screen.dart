@@ -30,7 +30,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   final _formKey = GlobalKey<FormState>();
   final _referencesController = TextEditingController();
   final _customDamageController = TextEditingController();
-  final _addressController = TextEditingController(text: 'Obteniendo ubicación actual...');
+  final _addressController = TextEditingController(
+    text: 'Toca "Usar mi ubicación actual" o selecciona en el mapa',
+  );
   final _mapController = MapController();
   final _locationService = LocationService();
   final _picker = ImagePicker();
@@ -55,7 +57,20 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _locateUser());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _locateIfAlreadyPermitted());
+  }
+
+  Future<void> _locateIfAlreadyPermitted() async {
+    final pos = await _locationService.getCurrentPositionIfPermitted();
+    if (!mounted || pos == null) return;
+    final target = LatLng(pos.latitude, pos.longitude);
+    setState(() => _position = target);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _mapReady) {
+        _mapController.move(target, 16.5);
+      }
+    });
+    await _reverseGeocode(target);
   }
 
   @override
@@ -84,14 +99,16 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         }
       });
       await _reverseGeocode(target);
+    } on LocationException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
           _position = _defaultCenter;
-          if (_addressController.text == 'Obteniendo ubicación actual...') {
-            _addressController.text =
-                'Ubicación (${_defaultCenter.latitude.toStringAsFixed(5)}, ${_defaultCenter.longitude.toStringAsFixed(5)})';
-          }
+          _addressController.text =
+              'Ubicación (${_defaultCenter.latitude.toStringAsFixed(5)}, ${_defaultCenter.longitude.toStringAsFixed(5)})';
         });
       }
     } finally {
