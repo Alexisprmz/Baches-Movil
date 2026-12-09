@@ -553,11 +553,44 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                   ),
                   const SizedBox(height: 12),
 
+                  // Botón "Usar mi ubicación actual"
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _locating ? null : _locateUser,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFEFF6FF),
+                        foregroundColor: AppTheme.primaryBlue,
+                        side: const BorderSide(color: Color(0xFFBFDBFE), width: 1.2),
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      icon: _locating
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryBlue),
+                            )
+                          : const Icon(Icons.location_on, size: 18, color: AppTheme.primaryBlue),
+                      label: Text(
+                        _locating ? 'Obteniendo ubicación...' : 'Usar mi ubicación actual',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.primaryBlue,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
                   // Mapa interactivo
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: SizedBox(
-                      height: 160,
+                      height: 185,
                       child: Stack(
                         children: [
                           FlutterMap(
@@ -594,26 +627,69 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                             ],
                           ),
                           Positioned(
-                            bottom: 10,
-                            right: 10,
-                            child: InkWell(
-                              onTap: _locating ? null : _locateUser,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.95),
-                                  borderRadius: BorderRadius.circular(8),
-                                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                                ),
-                                child: Row(
-                                  children: const [
-                                    Icon(Icons.tune, size: 13, color: AppTheme.primaryBlue),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Ajustar en mapa',
-                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryDarkBlue),
+                            top: 10,
+                            left: 10,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.95),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      if (!_mapReady) return;
+                                      final cam = _mapController.camera;
+                                      _mapController.move(cam.center, (cam.zoom + 1).clamp(4.0, 18.0));
+                                    },
+                                    child: const SizedBox(
+                                      width: 30,
+                                      height: 30,
+                                      child: Icon(Icons.add, size: 18, color: AppTheme.slateDark),
                                     ),
-                                  ],
+                                  ),
+                                  const Divider(height: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+                                  InkWell(
+                                    onTap: () {
+                                      if (!_mapReady) return;
+                                      final cam = _mapController.camera;
+                                      _mapController.move(cam.center, (cam.zoom - 1).clamp(4.0, 18.0));
+                                    },
+                                    child: const SizedBox(
+                                      width: 30,
+                                      height: 30,
+                                      child: Icon(Icons.remove, size: 18, color: AppTheme.slateDark),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 10,
+                            left: 16,
+                            right: 16,
+                            child: IgnorePointer(
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xE61E293B),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    'Toca el mapa para ajustar el punto exacto',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
