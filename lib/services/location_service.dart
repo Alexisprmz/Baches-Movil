@@ -24,6 +24,7 @@ class LocationService {
     if (!serviceEnabled) {
       throw const LocationException(
         'Activa el GPS o servicio de ubicación de tu dispositivo.',
+        openLocationSettings: true,
       );
     }
 
@@ -34,13 +35,14 @@ class LocationService {
 
     if (permission == LocationPermission.denied) {
       throw const LocationException(
-        'Se necesita permiso de ubicación para registrar el bache.',
+        'Se necesita permiso de ubicación para usar tu posición actual.',
       );
     }
 
     if (permission == LocationPermission.deniedForever) {
       throw const LocationException(
-        'El permiso de ubicación fue bloqueado. Habilítalo en los ajustes del dispositivo.',
+        'El permiso de ubicación está bloqueado. Habilítalo en los ajustes de la app.',
+        openAppSettings: true,
       );
     }
 
@@ -51,15 +53,15 @@ class LocationService {
     try {
       return await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation,
-          timeLimit: Duration(seconds: 12),
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
         ),
       );
     } catch (_) {
       try {
         return await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
+            accuracy: LocationAccuracy.medium,
             timeLimit: Duration(seconds: 6),
           ),
         );
@@ -72,7 +74,7 @@ class LocationService {
         }
         return Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
+            accuracy: LocationAccuracy.low,
             timeLimit: Duration(seconds: 5),
           ),
         );
@@ -82,9 +84,15 @@ class LocationService {
 }
 
 class LocationException implements Exception {
-  const LocationException(this.message);
+  const LocationException(
+    this.message, {
+    this.openAppSettings = false,
+    this.openLocationSettings = false,
+  });
 
   final String message;
+  final bool openAppSettings;
+  final bool openLocationSettings;
 
   @override
   String toString() => message;

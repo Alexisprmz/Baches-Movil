@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -102,14 +103,53 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     } on LocationException catch (e) {
       if (mounted) {
         setState(() => _error = e.message);
+        if (e.openAppSettings || e.openLocationSettings) {
+          ScaffoldMessenger.maybeOf(context)
+            ?..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(e.message, maxLines: 3, overflow: TextOverflow.ellipsis),
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                action: SnackBarAction(
+                  label: 'Abrir ajustes',
+                  onPressed: () {
+                    if (e.openLocationSettings) {
+                      Geolocator.openLocationSettings();
+                    } else {
+                      Geolocator.openAppSettings();
+                    }
+                  },
+                ),
+              ),
+            );
+        } else {
+          ScaffoldMessenger.maybeOf(context)
+            ?..clearSnackBars()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(e.message, maxLines: 3, overflow: TextOverflow.ellipsis),
+                behavior: SnackBarBehavior.floating,
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              ),
+            );
+        }
       }
     } catch (_) {
       if (mounted) {
-        setState(() {
-          _position = _defaultCenter;
-          _addressController.text =
-              'Ubicación (${_defaultCenter.latitude.toStringAsFixed(5)}, ${_defaultCenter.longitude.toStringAsFixed(5)})';
-        });
+        ScaffoldMessenger.maybeOf(context)
+          ?..clearSnackBars()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'No se pudo obtener la señal GPS exacta. Toca el mapa para fijar el punto.',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.fromLTRB(16, 0, 16, 16),
+            ),
+          );
       }
     } finally {
       if (mounted) setState(() => _locating = false);
