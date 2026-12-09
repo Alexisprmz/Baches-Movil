@@ -260,33 +260,6 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
                         );
                       }).toList(),
                     ),
-                    if (widget.userLocation != null)
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: widget.userLocation!,
-                            width: 26,
-                            height: 26,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF2563EB),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 3,
-                                ),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x552563EB),
-                                    blurRadius: 10,
-                                    spreadRadius: 3,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                   ],
                 ),
 

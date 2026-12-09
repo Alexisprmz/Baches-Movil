@@ -549,29 +549,6 @@ class HomeTab extends StatelessWidget {
                                   ),
                                 );
                               }),
-                              if (userLocation != null)
-                                Marker(
-                                  point: userLocation!,
-                                  width: 22,
-                                  height: 22,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF2563EB),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 3,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x552563EB),
-                                          blurRadius: 8,
-                                          spreadRadius: 2,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
                         ],
