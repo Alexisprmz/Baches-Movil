@@ -87,8 +87,12 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
     final all = provider.allMapReports.isNotEmpty
         ? provider.allMapReports
         : provider.reports;
-    final filtered = _onlyInRepair(all);
-    final selected = _selected ?? (filtered.isNotEmpty ? filtered.first : null);
+    final filtered = _onlyInRepair(all)
+        .where((r) => r.status != ReportStatus.reparado)
+        .toList();
+    final selected = (_selected != null && filtered.any((r) => r.id == _selected!.id))
+        ? filtered.firstWhere((r) => r.id == _selected!.id)
+        : (filtered.isNotEmpty ? filtered.first : null);
     final initialCenter = selected != null
         ? LatLng(selected.latitude, selected.longitude)
         : (widget.userLocation ?? _smaCenter);

@@ -220,7 +220,12 @@ class CitizenReportsProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> refresh() => load(showSpinner: false);
+  Future<void> refresh() async {
+    await Future.wait([
+      load(showSpinner: false),
+      loadAllMapReports(),
+    ]);
+  }
 
   Future<void> loadAllMapReports() async {
     _loadingMapReports = true;
