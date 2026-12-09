@@ -461,37 +461,6 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                                widget.onOpenReport(selected.id);
-                              },
-                              icon: const Icon(
-                                Icons.open_in_new,
-                                size: 16,
-                                color: Colors.white,
-                              ),
-                              label: const Text(
-                                'Ver Expediente y Seguimiento Vial',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppTheme.primaryBlue,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),

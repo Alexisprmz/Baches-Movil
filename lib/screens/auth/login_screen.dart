@@ -162,56 +162,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 18),
 
                             // Campo Contraseña
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Expanded(
-                                  child: Text(
-                                    'Contraseña',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.slateDark,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: InkWell(
-                                    onTap: () {
-                                      ScaffoldMessenger.maybeOf(context)
-                                        ?..clearSnackBars()
-                                        ..showSnackBar(
-                                          SnackBar(
-                                            behavior: SnackBarBehavior.floating,
-                                            margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(12),
-                                            ),
-                                            content: const Text(
-                                              'Para recuperar tu contraseña comunicate al 072 o a la Dirección de Infraestructura.',
-                                              maxLines: 3,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        );
-                                    },
-                                    child: const Text(
-                                      '¿Olvidaste tu contraseña?',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.end,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppTheme.primaryBlue,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            const Text(
+                              'Contraseña',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.slateDark,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             TextFormField(
