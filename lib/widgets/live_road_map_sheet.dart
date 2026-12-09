@@ -54,9 +54,23 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
   void initState() {
     super.initState();
     _selected = widget.initialReport;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<CitizenReportsProvider>().loadAllMapReports();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final provider = context.read<CitizenReportsProvider>();
+      await provider.loadAllMapReports();
+      if (!mounted) return;
+      final all = provider.allMapReports.isNotEmpty
+          ? provider.allMapReports
+          : provider.reports;
+      final repair = _onlyInRepair(all);
+      final target = widget.initialReport ?? (repair.isNotEmpty ? repair.first : null);
+      if (target != null) {
+        try {
+          _mapController.move(
+            LatLng(target.latitude, target.longitude),
+            15.8,
+          );
+        } catch (_) {}
       }
     });
   }
@@ -75,12 +89,9 @@ class _LiveRoadMapSheetState extends State<_LiveRoadMapSheet> {
         : provider.reports;
     final filtered = _onlyInRepair(all);
     final selected = _selected ?? (filtered.isNotEmpty ? filtered.first : null);
-    final initialCenter = widget.initialReport != null
-        ? LatLng(widget.initialReport!.latitude, widget.initialReport!.longitude)
-        : (widget.userLocation ??
-              (selected != null
-                  ? LatLng(selected.latitude, selected.longitude)
-                  : _smaCenter));
+    final initialCenter = selected != null
+        ? LatLng(selected.latitude, selected.longitude)
+        : (widget.userLocation ?? _smaCenter);
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.86,

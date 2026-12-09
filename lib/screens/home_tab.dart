@@ -403,10 +403,9 @@ class HomeTab extends StatelessWidget {
         .where((r) => r.status == ReportStatus.enReparacion)
         .toList();
     final displayCount = repairReports.length;
-    final centerPoint = userLocation ??
-        (repairReports.isNotEmpty
-            ? LatLng(repairReports.first.latitude, repairReports.first.longitude)
-            : const LatLng(20.9144, -100.7439));
+    final centerPoint = repairReports.isNotEmpty
+        ? LatLng(repairReports.first.latitude, repairReports.first.longitude)
+        : (userLocation ?? const LatLng(20.9144, -100.7439));
 
     return InkWell(
       onTap: () => showLiveRoadMapSheet(
@@ -494,7 +493,7 @@ class HomeTab extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             const Text(
-              'Cuadrillas de bacheo y pavimentación activas hoy en Zona Centro y vialidades principales. Toca para explorar el mapa interactivo de obras y reportes.',
+              'Cuadrillas de bacheo y pavimentación activas hoy en Zona Centro y vialidades principales. Toca para explorar el mapa interactivo de obras.',
               style: TextStyle(
                 fontSize: 12.5,
                 color: AppTheme.slateMedium,
@@ -521,12 +520,9 @@ class HomeTab extends StatelessWidget {
                           initialZoom: 13.5,
                           initialCameraFit: repairReports.length >= 2
                               ? CameraFit.coordinates(
-                                  coordinates: [
-                                    ...repairReports.map(
-                                      (r) => LatLng(r.latitude, r.longitude),
-                                    ),
-                                    if (userLocation != null) userLocation!,
-                                  ],
+                                  coordinates: repairReports
+                                      .map((r) => LatLng(r.latitude, r.longitude))
+                                      .toList(),
                                   padding: const EdgeInsets.all(22),
                                   maxZoom: 15.0,
                                 )
